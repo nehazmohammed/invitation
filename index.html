@@ -976,19 +976,19 @@ body.intro-on .music { display: none; }
     return inviteBuilding;
   }
   function drawPreview() {
-    var W = 1200, H = 630;
-    var fonts = ['italic 500 20px "Cormorant Garamond"', '600 14px "Cormorant Garamond"', '500 60px "Cormorant Garamond"', '44px "Italianno"', '80px "Monsieur La Doulaise"'];
+    var W = 1200, H = 630, CX = W / 2;
+    var fonts = ['italic 500 20px "Cormorant Garamond"', '600 18px "Cormorant Garamond"', '500 80px "Cormorant Garamond"', '60px "Italianno"', '110px "Monsieur La Doulaise"'];
     var fontWait = document.fonts && document.fonts.load ? Promise.all(fonts.map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
-    var k = 540 / 370, AX = 330 - 10 * k, AY = 22 - 36 * k;
+    // a wide arch for a wide picture: stretched sideways (its outline only), so the words can be big
+    var KX = 880 / 370, KY = 1.25, AX = CX - 195 * KX, AY = 12 - 36 * KY;
     var bism = cssURL(getComputedStyle(document.documentElement).getPropertyValue('--bism'));
-    var cornerEl = document.querySelector('#introTL svg'), garlandEl = document.querySelector('#archFlowers svg');
+    var cornerEl = document.querySelector('#introTL svg');
     return Promise.all([fontWait,
-      bism ? loadImg(sizedSVG(bism, 420, Math.round(420 * 76 / 263))) : null,
-      cornerEl ? loadImg(svgURL(cornerEl, 520, 520)) : null,
-      garlandEl ? loadImg(svgURL(garlandEl, Math.round(390 * k * 2), Math.round(380 * k * 2))) : null
+      bism ? loadImg(sizedSVG(bism, 560, Math.round(560 * 76 / 263))) : null,
+      cornerEl ? loadImg(svgURL(cornerEl, 640, 640)) : null
     ]).then(function (r) {
-      var bimg = r[1], corner = r[2], garland = r[3];
-      var GOLD = '#B8924A', INK = '#A47E3B', BRONZE = '#7A5A22', SOFT = '#6E5E50', CX = W / 2;
+      var bimg = r[1], corner = r[2];
+      var GOLD = '#B8924A', INK = '#A47E3B', BRONZE = '#7A5A22';
       var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var ctx = cv.getContext('2d');
       // background: the website's soft glow and embossed lattice
       ctx.fillStyle = '#E9E1D5'; ctx.fillRect(0, 0, W, H);
@@ -998,93 +998,93 @@ body.intro-on .music { display: none; }
       var LA = new Path2D('M34 17L29 22V29H22L17 34L12 29H5V22L0 17L5 12V5H12L17 0L22 5H29V12Z'),
           LB = new Path2D('M17 9L19.5 14.5L25 17L19.5 19.5L17 25L14.5 19.5L9 17L14.5 14.5Z'), LC = new Path2D();
       LC.arc(17, 17, 2.2, 0, Math.PI * 2);
-      function lattice(cell, layers, w, h) {
+      function lattice(cell, layers) {
         var sc = cell / 34, ox = ((W - cell) / 2) % cell - cell;
         layers.forEach(function (L) {
           ctx.strokeStyle = L[0]; ctx.lineWidth = L[1]; ctx.globalAlpha = L[4] == null ? 1 : L[4];
-          for (var gx = ox; gx < w; gx += cell) { for (var gy = 0; gy < h; gy += cell) {
+          for (var gx = ox; gx < W; gx += cell) { for (var gy = 0; gy < H; gy += cell) {
             ctx.save(); ctx.translate(gx, gy); ctx.scale(sc, sc); ctx.translate(L[2], L[3]); ctx.stroke(LA); ctx.stroke(LB); ctx.stroke(LC); ctx.restore();
           } }
         });
         ctx.globalAlpha = 1;
       }
-      lattice(42, [['#BFAF98', 2, .8, .9], ['#FFFFFF', 1.1, 0, 0]], W, H);
-      // gold sparkles on the background
+      lattice(40, [['#BFAF98', 2, .8, .9], ['#FFFFFF', 1.1, 0, 0]]);
       var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
       var STAR = new Path2D('M0 -10C1 -2.5 2.5 -1 10 0C2.5 1 1 2.5 0 10C-1 2.5 -2.5 1 -10 0C-2.5 -1 -1 -2.5 0 -10Z');
-      for (var i = 0; i < 40; i++) {
-        var sx = rnd() * W, sy = rnd() * H, ss = .4 + rnd() * .8;
+      for (var i = 0; i < 26; i++) {
+        var sx = rnd() < .5 ? rnd() * 150 : W - rnd() * 150, sy = rnd() * H, ss = .5 + rnd() * .8;
         ctx.save(); ctx.translate(sx, sy); ctx.scale(ss, ss); ctx.shadowColor = 'rgba(233,200,120,.9)'; ctx.shadowBlur = 6; ctx.fillStyle = '#E2BE6A'; ctx.fill(STAR); ctx.restore();
       }
-      // the ivory arch in the middle, from the page's own outlines, running off the bottom
-      var paths = document.querySelectorAll('.window-frame svg path');
-      ctx.save(); ctx.translate(AX, AY); ctx.scale(k, k);
+      // the arch outlines, from the page, placed with the stretch but stroked with even lines
+      var M = [KX, 0, 0, KY, AX, AY];
+      function archPath(d) {
+        var p = new Path2D();
+        try { p.addPath(new Path2D(d), new DOMMatrix(M)); return p; } catch (x) { return null; }
+      }
+      var paths = document.querySelectorAll('.window-frame svg path'), inner = null;
       Array.prototype.forEach.call(paths, function (pth, i) {
-        var d = pth.getAttribute('d').replace(/3000/g, String([470, 470, 461, 454][i] || 470)); if (!/Z\s*$/.test(d)) { d += 'Z'; }
-        var p2 = new Path2D(d), fill = pth.getAttribute('fill'), stroke = pth.getAttribute('stroke');
+        var d = pth.getAttribute('d').replace(/3000/g, String([560, 560, 551, 544][i] || 560)); if (!/Z\s*$/.test(d)) { d += 'Z'; }
+        var p2 = archPath(d), fill = pth.getAttribute('fill'), stroke = pth.getAttribute('stroke');
+        if (!p2) { ctx.save(); ctx.setTransform(M[0], 0, 0, M[3], M[4], M[5]); p2 = new Path2D(d); }
+        else { ctx.save(); }
+        if (i === 3) { inner = p2; }
         if (fill && fill !== 'none') { ctx.save(); ctx.shadowColor = 'rgba(122,90,34,.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; ctx.fillStyle = fill; ctx.fill(p2); ctx.restore(); }
         if (stroke && stroke !== 'none') {
-          ctx.save(); ctx.strokeStyle = stroke; ctx.lineWidth = parseFloat(pth.getAttribute('stroke-width') || '1') * 1.2 / k;
-          var dash = pth.getAttribute('stroke-dasharray'); if (dash) { ctx.setLineDash(dash.split(/[\s,]+/).map(function (n) { return n * 1.2 / k; })); ctx.lineCap = 'round'; }
-          ctx.stroke(p2); ctx.restore();
+          ctx.strokeStyle = stroke; ctx.lineWidth = parseFloat(pth.getAttribute('stroke-width') || '1') * 1.5;
+          var dash = pth.getAttribute('stroke-dasharray'); if (dash) { ctx.setLineDash(dash.split(/[\s,]+/).map(function (n) { return n * 1.5; })); ctx.lineCap = 'round'; }
+          ctx.stroke(p2);
         }
+        ctx.restore();
       });
       // the soft gold jaali inside it, fading out behind the words
-      if (paths[3]) {
-        var dIn = paths[3].getAttribute('d').replace(/3000/g, '454'); if (!/Z\s*$/.test(dIn)) { dIn += 'Z'; }
-        ctx.save(); ctx.clip(new Path2D(dIn));
-        var cell = 26, sc = cell / 34; ctx.globalAlpha = .16; ctx.strokeStyle = '#C9A65C'; ctx.lineWidth = 1.3;
-        for (var jx = 13 - cell; jx < 400; jx += cell) { for (var jy = 0; jy < 480; jy += cell) { ctx.save(); ctx.translate(jx, jy); ctx.scale(sc, sc); ctx.stroke(LA); ctx.stroke(LB); ctx.stroke(LC); ctx.restore(); } }
-        ctx.globalAlpha = 1;
-        ctx.translate(195, 230); ctx.scale(150, 200);
+      if (inner) {
+        ctx.save(); ctx.clip(inner);
+        lattice(30, [['#C9A65C', 1.3, 0, 0, .16]]);
+        ctx.translate(CX, 330); ctx.scale(420, 280);
         var g1 = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g1.addColorStop(0, 'rgba(255,252,246,1)'); g1.addColorStop(.6, 'rgba(255,252,246,.85)'); g1.addColorStop(1, 'rgba(255,252,246,0)');
         ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
-      ctx.restore();
-      // flowers: the garland along the arch and a bouquet in each corner
-      if (garland) { ctx.drawImage(garland, AX, AY, 390 * k, 380 * k); }
+      // a bouquet at each top shoulder of the arch and in the bottom corners
       function flowers(x, y, size, sx, sy, rot) {
         if (!corner) { return; }
         ctx.save(); ctx.translate(x + size / 2, y + size / 2); if (rot) { ctx.rotate(rot); } ctx.scale(sx, sy); ctx.drawImage(corner, -size / 2, -size / 2, size, size); ctx.restore();
       }
-      flowers(-30, -20, 260, 1, 1, 0); flowers(W + 30 - 260, -20, 260, -1, 1, 0);
-      flowers(W + 30 - 240, H + 30 - 240, 240, 1, 1, Math.PI); flowers(-30, H + 30 - 240, 240, 1, -1, 0);
-      // ---- the words ----
+      flowers(-40, -30, 330, 1, 1, 0); flowers(W + 40 - 330, -30, 330, -1, 1, 0);
+      flowers(W + 36 - 270, H + 36 - 270, 270, 1, 1, Math.PI); flowers(-36, H + 36 - 270, 270, 1, -1, 0);
+      // ---- the words, as big as the space allows ----
       function caps(s, x, y, size, color, ls) {
         s = s.toUpperCase(); ctx.font = '600 ' + size + 'px "Cormorant Garamond"'; var sp = size * ls, w = 0, i;
         for (i = 0; i < s.length; i++) { w += ctx.measureText(s[i]).width; } w += sp * (s.length - 1);
         var xx = x - w / 2; ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         for (i = 0; i < s.length; i++) { ctx.fillText(s[i], xx, y); xx += ctx.measureText(s[i]).width + sp; }
       }
+      function fitFont(s, fam, size, max) { ctx.font = size + 'px ' + fam; while (ctx.measureText(s).width > max && size > 12) { size -= 1; ctx.font = size + 'px ' + fam; } return size + 'px ' + fam; }
       function text(s, x, y, f, color) { ctx.font = f; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
       if (bimg) {
-        var off = document.createElement('canvas'); off.width = 420; off.height = Math.round(420 * 76 / 263);
+        var off = document.createElement('canvas'); off.width = 560; off.height = Math.round(560 * 76 / 263);
         var o = off.getContext('2d'); o.drawImage(bimg, 0, 0, off.width, off.height); o.globalCompositeOperation = 'source-in';
         var gb = o.createLinearGradient(0, 0, off.width, 0); gb.addColorStop(0, '#7E5C20'); gb.addColorStop(.3, '#C69B47'); gb.addColorStop(.5, '#E9CD86'); gb.addColorStop(.7, '#B98E3E'); gb.addColorStop(1, '#8A6626');
-        o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 95, 90, 190, 190 * 76 / 263);
+        o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 120, 44, 240, 240 * 76 / 263);
       }
-      text('Nikah & Valima', CX, 184, '40px "Italianno"', INK);
-      var nm = 'Nehaz & Ashna', size = 82; ctx.font = size + 'px "Monsieur La Doulaise"';
-      while (ctx.measureText(nm).width > 400 && size > 40) { size -= 2; ctx.font = size + 'px "Monsieur La Doulaise"'; }
-      var nw = ctx.measureText(nm).width, gn = ctx.createLinearGradient(CX - nw / 2, 0, CX + nw / 2, 0);
+      text('Nikah & Valima', CX, 138, '50px "Italianno"', INK);
+      var nm = 'Nehaz & Ashna', nf = fitFont(nm, '"Monsieur La Doulaise"', 118, 700);
+      ctx.font = nf; var nw = ctx.measureText(nm).width, gn = ctx.createLinearGradient(CX - nw / 2, 0, CX + nw / 2, 0);
       [[0, '#7A560F'], [.16, '#A97B22'], [.3, '#DDB04C'], [.37, '#F7DE90'], [.46, '#C99A35'], [.62, '#8F6618'], [.8, '#D4A646'], [1, '#7A560F']].forEach(function (s) { gn.addColorStop(s[0], s[1]); });
-      ctx.save(); ctx.shadowColor = 'rgba(150,105,25,.3)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3; text(nm, CX, 252, size + 'px "Monsieur La Doulaise"', gn); ctx.restore();
-      ctx.save(); ctx.lineWidth = .8; ctx.strokeStyle = 'rgba(138,98,24,.5)'; ctx.font = size + 'px "Monsieur La Doulaise"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(nm, CX, 252); ctx.restore();
+      ctx.save(); ctx.shadowColor = 'rgba(150,105,25,.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; text(nm, CX, 222, nf, gn); ctx.restore();
+      ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,98,24,.5)'; ctx.font = nf; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(nm, CX, 222); ctx.restore();
       // the two evenings
-      var cols = [[CX - 105, 'Nikah', 'Monday', '21', '8:30 pm'], [CX + 105, 'Valima', 'Wednesday', '23', 'Dinner 9:30 pm']];
-      cols.forEach(function (c) {
-        text(c[1], c[0], 330, '44px "Italianno"', INK);
-        caps(c[2], c[0], 366, 13, BRONZE, .18);
-        text(c[3], c[0], 406, '500 54px "Cormorant Garamond"', BRONZE);
-        caps('Dec 2026', c[0], 446, 13, BRONZE, .18);
-        caps(c[4], c[0], 470, 13, BRONZE, .14);
+      [[CX - 190, 'Nikah', 'Monday', '21', '8:30 pm'], [CX + 190, 'Valima', 'Wednesday', '23', 'Dinner 9:30 pm']].forEach(function (c) {
+        text(c[1], c[0], 318, '64px "Italianno"', INK);
+        caps(c[2], c[0], 362, 18, BRONZE, .2);
+        text(c[3], c[0], 412, '500 76px "Cormorant Garamond"', BRONZE);
+        caps('Dec 2026', c[0], 462, 18, BRONZE, .2);
+        caps(c[4], c[0], 492, 18, BRONZE, .14);
       });
-      var gs = ctx.createLinearGradient(0, 318, 0, 482); gs.addColorStop(0, 'rgba(184,146,74,0)'); gs.addColorStop(.15, GOLD); gs.addColorStop(.85, GOLD); gs.addColorStop(1, 'rgba(184,146,74,0)');
-      ctx.fillStyle = gs; ctx.fillRect(CX - .75, 318, 1.5, 164);
-      caps('Metro Convention · Hyderabad', CX, 522, 14, BRONZE, .2);
-      var cs = 34; ctx.font = cs + 'px "Italianno"'; while (ctx.measureText('Your presence will make our day complete').width > 440 && cs > 18) { cs -= 1; ctx.font = cs + 'px "Italianno"'; }
-      text('Your presence will make our day complete', CX, 562, cs + 'px "Italianno"', INK);
+      var gs = ctx.createLinearGradient(0, 296, 0, 506); gs.addColorStop(0, 'rgba(184,146,74,0)'); gs.addColorStop(.15, GOLD); gs.addColorStop(.85, GOLD); gs.addColorStop(1, 'rgba(184,146,74,0)');
+      ctx.fillStyle = gs; ctx.fillRect(CX - 1, 296, 2, 210);
+      caps('Metro Convention · Hyderabad', CX, 546, 20, BRONZE, .22);
+      text('Your presence will make our day complete', CX, 590, fitFont('Your presence will make our day complete', '"Italianno"', 46, 620), INK);
       return new Promise(function (res, rej) {
         try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/jpeg', .86); } catch (e) { rej(e); }
       });
