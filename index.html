@@ -473,7 +473,7 @@ body.intro-on .music { display: none; }
         <p class="venue-line rise" style="--i:10">Adarsh Nagar, Aramghar Circle,<br>Hyderabad</p>
         <div class="rule rise" style="--i:11" aria-hidden="true"><svg viewBox="0 0 120 12"><path d="M0 6h46M74 6h46" fill="none" stroke="#B8924A" stroke-width="1"/><path d="M60 1.5l4.5 4.5-4.5 4.5-4.5-4.5z" fill="none" stroke="#B8924A" stroke-width="1"/></svg></div>
         <p class="script rise" style="--i:12">Your presence will make our day complete</p>
-        <div class="rule rise" style="--i:12" aria-hidden="true"><svg viewBox="0 0 120 12"><path d="M0 6h46M74 6h46" fill="none" stroke="#B8924A" stroke-width="1"/><path d="M60 10.4c-5-3.6-7-5.7-7-7.7a3 3 0 0 1 7-1.2a3 3 0 0 1 7 1.2c0 2-2 4.1-7 7.7z" fill="#D99A98"/></svg></div>
+        <div class="rule rise" style="--i:12" aria-hidden="true"><svg viewBox="0 -2 120 14"><path d="M0 6h46M74 6h46" fill="none" stroke="#B8924A" stroke-width="1"/><path d="M60 10.4c-5-3.6-7-5.7-7-7.7a3 3 0 0 1 7-1.2a3 3 0 0 1 7 1.2c0 2-2 4.1-7 7.7z" fill="#D99A98"/></svg></div>
         <button class="btn btn-solid dl-invite rise" type="button" style="--i:13"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download invitation</button>
       </div>
       </div>
@@ -968,13 +968,15 @@ body.intro-on .music { display: none; }
     var rootCS = getComputedStyle(document.documentElement);
     var bism = lite ? null : cssURL(rootCS.getPropertyValue('--bism'));
     var cornerEl = lite ? null : document.querySelector('#introTL svg');
+    var garlandEl = lite ? null : document.querySelector('#archFlowers svg');
+    var GK = 460 / 370;
     return Promise.all([
       fontWait,
-      null,
+      garlandEl ? loadImg(svgURL(garlandEl, Math.round(390 * GK * 3), Math.round(380 * GK * 3))) : null,
       bism ? loadImg(sizedSVG(bism, 150 * S, Math.round(150 * S * 76 / 263))) : null,
-      cornerEl ? loadImg(svgURL(cornerEl, 180 * S, 180 * S)) : null
+      cornerEl ? loadImg(svgURL(cornerEl, 200 * S, 200 * S)) : null
     ]).then(function (r) {
-      var bimg = r[2], corner = r[3];
+      var bimg = r[2], corner = r[3], garland = r[1];
       var GOLD = '#B8924A', INK = '#A47E3B', BRONZE = '#7A5A22', SOFT = '#6E5E50';
       var cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
       var ctx = cv.getContext('2d');
@@ -1025,10 +1027,47 @@ body.intro-on .music { display: none; }
         ctx.save(); ctx.translate(x + size / 2, y + size / 2); if (rot) { ctx.rotate(rot); } ctx.scale(sx, sy);
         ctx.drawImage(corner, -size / 2, -size / 2, size, size); ctx.restore();
       }
-      flowers(-26, -6, 180, 1, 1, 0);
-      flowers(W + 26 - 180, -6, 180, -1, 1, 0);
-      flowers(W + 22 - 165, H + 22 - 165, 165, 1, 1, Math.PI);
-      flowers(-22, H + 22 - 165, 165, 1, -1, 0);
+      // inside the arch: a soft gold jaali that fades out behind the words, with a blush glow behind the names;
+      // then the rose garland along the arch, bigger corner bouquets and a few scattered petals
+      function decorate(namesY) {
+        var inner = document.querySelectorAll('.window-frame svg path')[3];
+        if (inner) {
+          try {
+            var d = inner.getAttribute('d').replace(/3000/g, '564'); if (!/Z\s*$/.test(d)) { d += 'Z'; }
+            ctx.save(); ctx.translate(20 - 10 * k, ARCH_Y); ctx.scale(k, k); ctx.clip(new Path2D(d));
+            var cell = 26, sc = cell / 34, LA = new Path2D('M34 17L29 22V29H22L17 34L12 29H5V22L0 17L5 12V5H12L17 0L22 5H29V12Z'),
+                LB = new Path2D('M17 9L19.5 14.5L25 17L19.5 19.5L17 25L14.5 19.5L9 17L14.5 14.5Z'), LC = new Path2D();
+            LC.arc(17, 17, 2.2, 0, Math.PI * 2);
+            ctx.globalAlpha = .16; ctx.strokeStyle = '#C9A65C'; ctx.lineWidth = 1.3;
+            for (var gx = 13 - cell; gx < 400; gx += cell) {
+              for (var gy = 0; gy < 600; gy += cell) { ctx.save(); ctx.translate(gx, gy); ctx.scale(sc, sc); ctx.stroke(LA); ctx.stroke(LB); ctx.stroke(LC); ctx.restore(); }
+            }
+            ctx.globalAlpha = 1;
+            var vy = (namesY - ARCH_Y) / k;
+            function ellipse(cy, rx, ry, stops) {
+              ctx.save(); ctx.translate(195, cy); ctx.scale(rx, ry);
+              var g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(function (s) { g.addColorStop(s[0], s[1]); });
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+            ellipse(vy + 4, 150, 230, [[0, 'rgba(255,252,246,1)'], [.6, 'rgba(255,252,246,.85)'], [1, 'rgba(255,252,246,0)']]);
+            ellipse(vy, 140, 70, [[0, 'rgba(246,220,214,.55)'], [1, 'rgba(246,220,214,0)']]);
+            ctx.restore();
+          } catch (e) { ctx.restore(); }
+        }
+        if (garland) { ctx.drawImage(garland, 20 - 10 * k, ARCH_Y, 390 * k, 380 * k); }
+        flowers(-26, -6, 200, 1, 1, 0);
+        flowers(W + 26 - 200, -6, 200, -1, 1, 0);
+        flowers(W + 22 - 190, H + 22 - 190, 190, 1, 1, Math.PI);
+        flowers(-22, H + 22 - 190, 190, 1, -1, 0);
+        // petals: the same scatter every time, mostly near the edges
+        var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+        var PET = new Path2D('M0 -7C5 -6 7 1 0 7C-7 1 -5 -6 0 -7Z'), cols = ['#F2C4C6', '#EBB2B6', '#F7E6D6', '#F3D3CF'];
+        for (var i = 0; i < 22; i++) {
+          var x = rnd() < .5 ? 4 + rnd() * 50 : 446 + rnd() * 50;   // along the edges, clear of the words
+          var y = 150 + rnd() * 510, a = rnd() * Math.PI * 2, s = .7 + rnd() * .6;
+          ctx.save(); ctx.globalAlpha = .85; ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); ctx.fillStyle = cols[i % 4]; ctx.fill(PET); ctx.restore();
+        }
+      }
 
       // ---- the words ----
       var CX = W / 2;
@@ -1091,7 +1130,7 @@ body.intro-on .music { display: none; }
         [invLines.length * 23.5, function (y) { invLines.forEach(function (l, i) { line(l, y + 11.75 + i * 23.5, '23px "Italianno"', INK, 320); }); }],
         [34, function (y) { gold(txt('#eventLine'), y + 17, 32, '"Italianno"'); }],
         [17, function (y) { line(txt('.of-son'), y + 8.5, 'italic 500 13px "Cormorant Garamond"', SOFT); }],
-        [135, function (y) {
+        [135, 'names', function (y) {
           gold(nms[0] ? nms[0].textContent.trim() : '', y + 21, 33);
           if (quals[0]) { caps(quals[0].textContent.trim(), CX, y + 48, 8.5, BRONZE, .18, 330); }
           line(txt('.names .with') || 'with', y + 67, '24px "Italianno"', INK);
@@ -1129,12 +1168,16 @@ body.intro-on .music { display: none; }
         }],
         [23, function (y) { line(scripts.length ? scripts[scripts.length - 1].textContent.replace(/\s+/g, ' ').trim() : '', y + 11.5, '23px "Italianno"', INK); }]
       ];
+      items = items.map(function (it) { return it.length === 3 ? [it[0], it[2], it[1]] : it; });   // [height, draw, tag]
       var top = 50, bottom = 652, used = items.reduce(function (s, it) { return s + it[0]; }, 0);
       // grow the words a little into the extra room (up to 12%), or shrink them if a phone's fonts run large
       var idealGap = 6, fit = Math.min(1.12, (bottom - top) / (used + idealGap * (items.length - 1)));
       var gap = Math.max(idealGap * Math.min(fit, 1), ((bottom - top) / fit - used) / (items.length - 1)), yy = top;
+      var ys = [], namesY = 350;
+      items.forEach(function (it) { ys.push(yy); if (it[2] === 'names') { namesY = top + (yy + 67 - top) * fit; } yy += it[0] + gap; });
+      decorate(namesY);
       ctx.save(); ctx.translate(CX, top); ctx.scale(fit, fit); ctx.translate(-CX, -top);
-      items.forEach(function (it) { it[1](yy); yy += it[0] + gap; });
+      items.forEach(function (it, i) { it[1](ys[i]); });
       ctx.restore();
 
       return new Promise(function (res, rej) {
