@@ -1065,25 +1065,25 @@ body.intro-on .music { display: none; }
         var off = document.createElement('canvas'); off.width = 560; off.height = Math.round(560 * 76 / 263);
         var o = off.getContext('2d'); o.drawImage(bimg, 0, 0, off.width, off.height); o.globalCompositeOperation = 'source-in';
         var gb = o.createLinearGradient(0, 0, off.width, 0); gb.addColorStop(0, '#7E5C20'); gb.addColorStop(.3, '#C69B47'); gb.addColorStop(.5, '#E9CD86'); gb.addColorStop(.7, '#B98E3E'); gb.addColorStop(1, '#8A6626');
-        o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 130, 42, 260, 260 * 76 / 263);
+        o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 115, 38, 230, 230 * 76 / 263);
       }
-      text('Nikah & Valima', CX, 140, '54px "Italianno"', INK);
-      var nm = 'Nehaz & Ashna', nf = fitFont(nm, '"Monsieur La Doulaise"', 132, 820);
+      text('Nikah & Valima', CX, 132, '44px "Italianno"', INK);
+      var nm = 'Nehaz & Ashna', nf = fitFont(nm, '"Monsieur La Doulaise"', 108, 700);
       ctx.font = nf; var nw = ctx.measureText(nm).width, gn = ctx.createLinearGradient(CX - nw / 2, 0, CX + nw / 2, 0);
       [[0, '#7A560F'], [.16, '#A97B22'], [.3, '#DDB04C'], [.37, '#F7DE90'], [.46, '#C99A35'], [.62, '#8F6618'], [.8, '#D4A646'], [1, '#7A560F']].forEach(function (s) { gn.addColorStop(s[0], s[1]); });
-      ctx.save(); ctx.shadowColor = 'rgba(150,105,25,.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; text(nm, CX, 222, nf, gn); ctx.restore();
-      ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,98,24,.5)'; ctx.font = nf; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(nm, CX, 222); ctx.restore();
+      ctx.save(); ctx.shadowColor = 'rgba(150,105,25,.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; text(nm, CX, 246, nf, gn); ctx.restore();
+      ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,98,24,.5)'; ctx.font = nf; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(nm, CX, 246); ctx.restore();
       // the two evenings
       [[CX - 230, 'Nikah', 'Monday', '21', '8:30 pm'], [CX + 230, 'Valima', 'Wednesday', '23', 'Dinner 9:30 pm']].forEach(function (c) {
-        text(c[1], c[0], 318, '70px "Italianno"', INK);
-        caps(c[2], c[0], 362, 20, BRONZE, .2);
-        text(c[3], c[0], 414, '500 84px "Cormorant Garamond"', BRONZE);
-        caps('Dec 2026', c[0], 466, 20, BRONZE, .2);
-        caps(c[4], c[0], 496, 20, BRONZE, .14);
+        text(c[1], c[0], 340, '64px "Italianno"', INK);
+        caps(c[2], c[0], 380, 19, BRONZE, .2);
+        text(c[3], c[0], 424, '500 76px "Cormorant Garamond"', BRONZE);
+        caps('Dec 2026', c[0], 472, 19, BRONZE, .2);
+        caps(c[4], c[0], 500, 19, BRONZE, .14);
       });
-      var gs = ctx.createLinearGradient(0, 296, 0, 506); gs.addColorStop(0, 'rgba(184,146,74,0)'); gs.addColorStop(.15, GOLD); gs.addColorStop(.85, GOLD); gs.addColorStop(1, 'rgba(184,146,74,0)');
-      ctx.fillStyle = gs; ctx.fillRect(CX - 1, 296, 2, 210);
-      caps('Metro Convention · Hyderabad', CX, 548, 22, BRONZE, .22);
+      var gs = ctx.createLinearGradient(0, 316, 0, 512); gs.addColorStop(0, 'rgba(184,146,74,0)'); gs.addColorStop(.15, GOLD); gs.addColorStop(.85, GOLD); gs.addColorStop(1, 'rgba(184,146,74,0)');
+      ctx.fillStyle = gs; ctx.fillRect(CX - 1, 316, 2, 196);
+      caps('Metro Convention · Hyderabad', CX, 550, 21, BRONZE, .22);
       text('Your presence will make our day complete', CX, 590, fitFont('Your presence will make our day complete', '"Italianno"', 50, 700), INK);
       return new Promise(function (res, rej) {
         try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/jpeg', .86); } catch (e) { rej(e); }
