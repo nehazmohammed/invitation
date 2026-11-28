@@ -259,7 +259,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: 400; }
 .names { display: grid; justify-items: center; }
 .names .nm, .names .amp { display: block; width: max-content; max-width: none; white-space: nowrap;
   padding: .12em .45em .2em; margin: -.12em -.45em -.2em; }   /* room for the swashes (the gold foil only paints inside the box), without widening the layout so the name stays centred */
-.names .qual { display: block; margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: var(--bronze); -webkit-text-fill-color: currentColor; }
+.names .qual { display: block; max-width: 100%; margin: 0 0 6px; font-size: 13px; line-height: 1.6; white-space: nowrap; color: var(--bronze); -webkit-text-fill-color: currentColor; }
 .parents { margin-top: 0; }   /* one line; the script below fine-tunes the size */
 .panel .script { font-size: min(8.6cqw, 40px); }
 .names .amp { font-size: .7em; line-height: 1.2; }
@@ -452,7 +452,7 @@ body.intro-on .music { display: none; }
           <span class="qual caps">M.S. Cyber Security (Canada)</span>
           <span class="with">with</span>
           <span class="nm foil foil-text">Ashna Aroosa</span>
-          <span class="qual caps">M.Tech. (CSE)</span>
+          <span class="qual caps">M.Tech - CSE - Artificial Intelligence</span>
         </h1>
         <p class="note rise" style="--i:7">D/o. Mrs. &amp; Mr. Mohammed Abdul Azeez Sahab</p>
         <p class="inshallah rise" style="--i:7"><span class="ins-en">Insha Allah</span><svg class="ins-star" viewBox="-10 -10 20 20" aria-hidden="true"><g fill="none" stroke="#B8924A" stroke-width="1.2" stroke-linejoin="round"><rect x="-6" y="-6" width="12" height="12"/><rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/></g><circle r="1.8" fill="#B8924A"/></svg><span class="ar" lang="ar">إِنْ شَاءَ ٱللَّٰهُ</span></p>
@@ -940,7 +940,7 @@ body.intro-on .music { display: none; }
   function refit() {
     // only refit when the width changes (rotation), not when the browser bars slide away while scrolling
     if (window.innerWidth === fitWidth) { return; }
-    fitWidth = window.innerWidth; fitNames(); fitHero(); fitParents();
+    fitWidth = window.innerWidth; fitNames(); fitHero(); fitParents(); fitQuals();
   }
 
 
@@ -1359,6 +1359,17 @@ body.intro-on .music { display: none; }
   });
 
   // ----- keep the parents' names on one line, as large as the card allows -----
+  // Keep each qualification on one line: tighten the letter spacing first, then the size, before letting it wrap.
+  function fitQuals() {
+    Array.prototype.forEach.call(document.querySelectorAll('.names .qual'), function (q) {
+      q.style.removeProperty('letter-spacing'); q.style.removeProperty('font-size'); q.style.removeProperty('white-space');
+      var room = q.parentNode.clientWidth * .96; if (!room) { return; }
+      var fs = parseFloat(getComputedStyle(q).fontSize), ls = .2;
+      while (q.scrollWidth > room && ls > .06) { ls -= .02; q.style.letterSpacing = ls + 'em'; }
+      while (q.scrollWidth > room && fs > 9.5) { fs -= .25; q.style.fontSize = fs + 'px'; }
+      if (q.scrollWidth > room) { q.style.whiteSpace = 'normal'; }
+    });
+  }
   function fitParents() {
     var el = $('parents'); if (!el) { return; }
     el.style.removeProperty('font-size');
@@ -1368,7 +1379,7 @@ body.intro-on .music { display: none; }
   }
   refit();
   window.addEventListener('resize', refit);
-  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { fitNames(); fitHero(); fitParents(); }); }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { fitNames(); fitHero(); fitParents(); fitQuals(); }); }
 
   // ----- rose petals: a shower when the envelope opens, then a gentle, continuous fall -----
   var petalCanvas = null, petalRaf = 0;
