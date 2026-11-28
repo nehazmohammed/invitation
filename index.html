@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nehaz &amp; Ashna · Nikah Invitation</title>
+<title>Nehaz &amp; Ashna · Invitation</title>
 <meta name="description" content="You are invited to the Nikah of Nehaz Mohammed and Ashna Aroosa on 21 December 2026, and the Valima on 23 December 2026, at Metro Convention, Hyderabad.">
-<meta property="og:title" content="Nehaz &amp; Ashna · Nikah Invitation">
+<meta property="og:title" content="Nehaz &amp; Ashna · Invitation">
 <meta property="og:description" content="Nikah on 21 December and Valima on 23 December 2026, Metro Convention, Hyderabad.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nehazmohammed.github.io/invitation/">
@@ -980,7 +980,7 @@ body.intro-on .music { display: none; }
     var fonts = ['italic 500 20px "Cormorant Garamond"', '600 18px "Cormorant Garamond"', '500 80px "Cormorant Garamond"', '60px "Italianno"', '110px "Monsieur La Doulaise"'];
     var fontWait = document.fonts && document.fonts.load ? Promise.all(fonts.map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
     // a wide arch for a wide picture: stretched sideways (its outline only), so the words can be big
-    var KX = 880 / 370, KY = 1.25, AX = CX - 195 * KX, AY = 12 - 36 * KY;
+    var KX = 1070 / 370, KY = 1.25, AX = CX - 195 * KX, AY = 12 - 36 * KY;
     var bism = cssURL(getComputedStyle(document.documentElement).getPropertyValue('--bism'));
     var cornerEl = document.querySelector('#introTL svg');
     return Promise.all([fontWait,
@@ -1012,7 +1012,7 @@ body.intro-on .music { display: none; }
       var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
       var STAR = new Path2D('M0 -10C1 -2.5 2.5 -1 10 0C2.5 1 1 2.5 0 10C-1 2.5 -2.5 1 -10 0C-2.5 -1 -1 -2.5 0 -10Z');
       for (var i = 0; i < 26; i++) {
-        var sx = rnd() < .5 ? rnd() * 150 : W - rnd() * 150, sy = rnd() * H, ss = .5 + rnd() * .8;
+        var sx = rnd() < .5 ? rnd() * 60 : W - rnd() * 60, sy = rnd() * H, ss = .5 + rnd() * .8;
         ctx.save(); ctx.translate(sx, sy); ctx.scale(ss, ss); ctx.shadowColor = 'rgba(233,200,120,.9)'; ctx.shadowBlur = 6; ctx.fillStyle = '#E2BE6A'; ctx.fill(STAR); ctx.restore();
       }
       // the arch outlines, from the page, placed with the stretch but stroked with even lines
@@ -1040,7 +1040,7 @@ body.intro-on .music { display: none; }
       if (inner) {
         ctx.save(); ctx.clip(inner);
         lattice(30, [['#C9A65C', 1.3, 0, 0, .16]]);
-        ctx.translate(CX, 330); ctx.scale(420, 280);
+        ctx.translate(CX, 330); ctx.scale(520, 290);
         var g1 = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g1.addColorStop(0, 'rgba(255,252,246,1)'); g1.addColorStop(.6, 'rgba(255,252,246,.85)'); g1.addColorStop(1, 'rgba(255,252,246,0)');
         ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
@@ -1050,8 +1050,8 @@ body.intro-on .music { display: none; }
         if (!corner) { return; }
         ctx.save(); ctx.translate(x + size / 2, y + size / 2); if (rot) { ctx.rotate(rot); } ctx.scale(sx, sy); ctx.drawImage(corner, -size / 2, -size / 2, size, size); ctx.restore();
       }
-      flowers(-40, -30, 330, 1, 1, 0); flowers(W + 40 - 330, -30, 330, -1, 1, 0);
-      flowers(W + 36 - 270, H + 36 - 270, 270, 1, 1, Math.PI); flowers(-36, H + 36 - 270, 270, 1, -1, 0);
+      flowers(-44, -34, 290, 1, 1, 0); flowers(W + 44 - 290, -34, 290, -1, 1, 0);
+      flowers(W + 40 - 230, H + 40 - 230, 230, 1, 1, Math.PI); flowers(-40, H + 40 - 230, 230, 1, -1, 0);
       // ---- the words, as big as the space allows ----
       function caps(s, x, y, size, color, ls) {
         s = s.toUpperCase(); ctx.font = '600 ' + size + 'px "Cormorant Garamond"'; var sp = size * ls, w = 0, i;
@@ -1065,26 +1065,26 @@ body.intro-on .music { display: none; }
         var off = document.createElement('canvas'); off.width = 560; off.height = Math.round(560 * 76 / 263);
         var o = off.getContext('2d'); o.drawImage(bimg, 0, 0, off.width, off.height); o.globalCompositeOperation = 'source-in';
         var gb = o.createLinearGradient(0, 0, off.width, 0); gb.addColorStop(0, '#7E5C20'); gb.addColorStop(.3, '#C69B47'); gb.addColorStop(.5, '#E9CD86'); gb.addColorStop(.7, '#B98E3E'); gb.addColorStop(1, '#8A6626');
-        o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 120, 44, 240, 240 * 76 / 263);
+        o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 130, 42, 260, 260 * 76 / 263);
       }
-      text('Nikah & Valima', CX, 138, '50px "Italianno"', INK);
-      var nm = 'Nehaz & Ashna', nf = fitFont(nm, '"Monsieur La Doulaise"', 118, 700);
+      text('Nikah & Valima', CX, 140, '54px "Italianno"', INK);
+      var nm = 'Nehaz & Ashna', nf = fitFont(nm, '"Monsieur La Doulaise"', 132, 820);
       ctx.font = nf; var nw = ctx.measureText(nm).width, gn = ctx.createLinearGradient(CX - nw / 2, 0, CX + nw / 2, 0);
       [[0, '#7A560F'], [.16, '#A97B22'], [.3, '#DDB04C'], [.37, '#F7DE90'], [.46, '#C99A35'], [.62, '#8F6618'], [.8, '#D4A646'], [1, '#7A560F']].forEach(function (s) { gn.addColorStop(s[0], s[1]); });
       ctx.save(); ctx.shadowColor = 'rgba(150,105,25,.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; text(nm, CX, 222, nf, gn); ctx.restore();
       ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,98,24,.5)'; ctx.font = nf; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(nm, CX, 222); ctx.restore();
       // the two evenings
-      [[CX - 190, 'Nikah', 'Monday', '21', '8:30 pm'], [CX + 190, 'Valima', 'Wednesday', '23', 'Dinner 9:30 pm']].forEach(function (c) {
-        text(c[1], c[0], 318, '64px "Italianno"', INK);
-        caps(c[2], c[0], 362, 18, BRONZE, .2);
-        text(c[3], c[0], 412, '500 76px "Cormorant Garamond"', BRONZE);
-        caps('Dec 2026', c[0], 462, 18, BRONZE, .2);
-        caps(c[4], c[0], 492, 18, BRONZE, .14);
+      [[CX - 230, 'Nikah', 'Monday', '21', '8:30 pm'], [CX + 230, 'Valima', 'Wednesday', '23', 'Dinner 9:30 pm']].forEach(function (c) {
+        text(c[1], c[0], 318, '70px "Italianno"', INK);
+        caps(c[2], c[0], 362, 20, BRONZE, .2);
+        text(c[3], c[0], 414, '500 84px "Cormorant Garamond"', BRONZE);
+        caps('Dec 2026', c[0], 466, 20, BRONZE, .2);
+        caps(c[4], c[0], 496, 20, BRONZE, .14);
       });
       var gs = ctx.createLinearGradient(0, 296, 0, 506); gs.addColorStop(0, 'rgba(184,146,74,0)'); gs.addColorStop(.15, GOLD); gs.addColorStop(.85, GOLD); gs.addColorStop(1, 'rgba(184,146,74,0)');
       ctx.fillStyle = gs; ctx.fillRect(CX - 1, 296, 2, 210);
-      caps('Metro Convention · Hyderabad', CX, 546, 20, BRONZE, .22);
-      text('Your presence will make our day complete', CX, 590, fitFont('Your presence will make our day complete', '"Italianno"', 46, 620), INK);
+      caps('Metro Convention · Hyderabad', CX, 548, 22, BRONZE, .22);
+      text('Your presence will make our day complete', CX, 590, fitFont('Your presence will make our day complete', '"Italianno"', 50, 700), INK);
       return new Promise(function (res, rej) {
         try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/jpeg', .86); } catch (e) { rej(e); }
       });
