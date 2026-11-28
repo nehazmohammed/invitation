@@ -8,6 +8,15 @@
 <meta property="og:title" content="Nehaz &amp; Ashna · Nikah Invitation">
 <meta property="og:description" content="Nikah on 21 December and Valima on 23 December 2026, Metro Convention, Hyderabad.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://nehazmohammed.github.io/invitation/">
+<meta property="og:image" content="https://nehazmohammed.github.io/invitation/preview.jpg">
+<meta property="og:image:secure_url" content="https://nehazmohammed.github.io/invitation/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nehaz &amp; Ashna: Nikah 21 December, Valima 23 December 2026, Metro Convention, Hyderabad">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nehazmohammed.github.io/invitation/preview.jpg">
 <meta name="theme-color" content="#F3ECE0">
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -951,13 +960,135 @@ body.intro-on .music { display: none; }
   function loadImg(src) { return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
   function txt(sel) { var e = document.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
 
+  // Open the site with ?makepreview and the Download button saves preview.jpg instead: the small picture
+  // WhatsApp and other apps show beside the link. Upload that file next to index.html.
+  var MAKE_PREVIEW = /[?&]makepreview\b/.test(location.search);
   function buildInvite() {
     if (inviteBlob) { return Promise.resolve(inviteBlob); }
     if (inviteBuilding) { return inviteBuilding; }
+    if (MAKE_PREVIEW) {
+      inviteBuilding = drawPreview().then(function (b) { inviteBlob = b; inviteBuilding = null; return b; }, function (e) { inviteBuilding = null; throw e; });
+      return inviteBuilding;
+    }
     // if the full card fails on some phone, make a plainer one (no pictures) rather than giving up
     inviteBuilding = drawInvite(false).catch(function (e) { window.__inviteErr = e; try { console.warn('invite card: retrying plain', e); } catch (x) {} return drawInvite(true); })
       .then(function (b) { inviteBlob = b; inviteBuilding = null; return b; }, function (e) { inviteBuilding = null; window.__inviteErr = e; throw e; });
     return inviteBuilding;
+  }
+  function drawPreview() {
+    var W = 1200, H = 630;
+    var fonts = ['italic 500 20px "Cormorant Garamond"', '600 14px "Cormorant Garamond"', '500 60px "Cormorant Garamond"', '44px "Italianno"', '80px "Monsieur La Doulaise"'];
+    var fontWait = document.fonts && document.fonts.load ? Promise.all(fonts.map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    var k = 540 / 370, AX = 330 - 10 * k, AY = 22 - 36 * k;
+    var bism = cssURL(getComputedStyle(document.documentElement).getPropertyValue('--bism'));
+    var cornerEl = document.querySelector('#introTL svg'), garlandEl = document.querySelector('#archFlowers svg');
+    return Promise.all([fontWait,
+      bism ? loadImg(sizedSVG(bism, 420, Math.round(420 * 76 / 263))) : null,
+      cornerEl ? loadImg(svgURL(cornerEl, 520, 520)) : null,
+      garlandEl ? loadImg(svgURL(garlandEl, Math.round(390 * k * 2), Math.round(380 * k * 2))) : null
+    ]).then(function (r) {
+      var bimg = r[1], corner = r[2], garland = r[3];
+      var GOLD = '#B8924A', INK = '#A47E3B', BRONZE = '#7A5A22', SOFT = '#6E5E50', CX = W / 2;
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var ctx = cv.getContext('2d');
+      // background: the website's soft glow and embossed lattice
+      ctx.fillStyle = '#E9E1D5'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.translate(CX, H * .4); ctx.scale(W * .7, H * .9);
+      var g0 = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g0.addColorStop(0, '#FBF8F3'); g0.addColorStop(1, '#E9E1D5');
+      ctx.fillStyle = g0; ctx.fillRect(-2, -2, 4, 4); ctx.restore();
+      var LA = new Path2D('M34 17L29 22V29H22L17 34L12 29H5V22L0 17L5 12V5H12L17 0L22 5H29V12Z'),
+          LB = new Path2D('M17 9L19.5 14.5L25 17L19.5 19.5L17 25L14.5 19.5L9 17L14.5 14.5Z'), LC = new Path2D();
+      LC.arc(17, 17, 2.2, 0, Math.PI * 2);
+      function lattice(cell, layers, w, h) {
+        var sc = cell / 34, ox = ((W - cell) / 2) % cell - cell;
+        layers.forEach(function (L) {
+          ctx.strokeStyle = L[0]; ctx.lineWidth = L[1]; ctx.globalAlpha = L[4] == null ? 1 : L[4];
+          for (var gx = ox; gx < w; gx += cell) { for (var gy = 0; gy < h; gy += cell) {
+            ctx.save(); ctx.translate(gx, gy); ctx.scale(sc, sc); ctx.translate(L[2], L[3]); ctx.stroke(LA); ctx.stroke(LB); ctx.stroke(LC); ctx.restore();
+          } }
+        });
+        ctx.globalAlpha = 1;
+      }
+      lattice(42, [['#BFAF98', 2, .8, .9], ['#FFFFFF', 1.1, 0, 0]], W, H);
+      // gold sparkles on the background
+      var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+      var STAR = new Path2D('M0 -10C1 -2.5 2.5 -1 10 0C2.5 1 1 2.5 0 10C-1 2.5 -2.5 1 -10 0C-2.5 -1 -1 -2.5 0 -10Z');
+      for (var i = 0; i < 40; i++) {
+        var sx = rnd() * W, sy = rnd() * H, ss = .4 + rnd() * .8;
+        ctx.save(); ctx.translate(sx, sy); ctx.scale(ss, ss); ctx.shadowColor = 'rgba(233,200,120,.9)'; ctx.shadowBlur = 6; ctx.fillStyle = '#E2BE6A'; ctx.fill(STAR); ctx.restore();
+      }
+      // the ivory arch in the middle, from the page's own outlines, running off the bottom
+      var paths = document.querySelectorAll('.window-frame svg path');
+      ctx.save(); ctx.translate(AX, AY); ctx.scale(k, k);
+      Array.prototype.forEach.call(paths, function (pth, i) {
+        var d = pth.getAttribute('d').replace(/3000/g, String([470, 470, 461, 454][i] || 470)); if (!/Z\s*$/.test(d)) { d += 'Z'; }
+        var p2 = new Path2D(d), fill = pth.getAttribute('fill'), stroke = pth.getAttribute('stroke');
+        if (fill && fill !== 'none') { ctx.save(); ctx.shadowColor = 'rgba(122,90,34,.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6; ctx.fillStyle = fill; ctx.fill(p2); ctx.restore(); }
+        if (stroke && stroke !== 'none') {
+          ctx.save(); ctx.strokeStyle = stroke; ctx.lineWidth = parseFloat(pth.getAttribute('stroke-width') || '1') * 1.2 / k;
+          var dash = pth.getAttribute('stroke-dasharray'); if (dash) { ctx.setLineDash(dash.split(/[\s,]+/).map(function (n) { return n * 1.2 / k; })); ctx.lineCap = 'round'; }
+          ctx.stroke(p2); ctx.restore();
+        }
+      });
+      // the soft gold jaali inside it, fading out behind the words
+      if (paths[3]) {
+        var dIn = paths[3].getAttribute('d').replace(/3000/g, '454'); if (!/Z\s*$/.test(dIn)) { dIn += 'Z'; }
+        ctx.save(); ctx.clip(new Path2D(dIn));
+        var cell = 26, sc = cell / 34; ctx.globalAlpha = .16; ctx.strokeStyle = '#C9A65C'; ctx.lineWidth = 1.3;
+        for (var jx = 13 - cell; jx < 400; jx += cell) { for (var jy = 0; jy < 480; jy += cell) { ctx.save(); ctx.translate(jx, jy); ctx.scale(sc, sc); ctx.stroke(LA); ctx.stroke(LB); ctx.stroke(LC); ctx.restore(); } }
+        ctx.globalAlpha = 1;
+        ctx.translate(195, 230); ctx.scale(150, 200);
+        var g1 = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g1.addColorStop(0, 'rgba(255,252,246,1)'); g1.addColorStop(.6, 'rgba(255,252,246,.85)'); g1.addColorStop(1, 'rgba(255,252,246,0)');
+        ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+      // flowers: the garland along the arch and a bouquet in each corner
+      if (garland) { ctx.drawImage(garland, AX, AY, 390 * k, 380 * k); }
+      function flowers(x, y, size, sx, sy, rot) {
+        if (!corner) { return; }
+        ctx.save(); ctx.translate(x + size / 2, y + size / 2); if (rot) { ctx.rotate(rot); } ctx.scale(sx, sy); ctx.drawImage(corner, -size / 2, -size / 2, size, size); ctx.restore();
+      }
+      flowers(-30, -20, 260, 1, 1, 0); flowers(W + 30 - 260, -20, 260, -1, 1, 0);
+      flowers(W + 30 - 240, H + 30 - 240, 240, 1, 1, Math.PI); flowers(-30, H + 30 - 240, 240, 1, -1, 0);
+      // ---- the words ----
+      function caps(s, x, y, size, color, ls) {
+        s = s.toUpperCase(); ctx.font = '600 ' + size + 'px "Cormorant Garamond"'; var sp = size * ls, w = 0, i;
+        for (i = 0; i < s.length; i++) { w += ctx.measureText(s[i]).width; } w += sp * (s.length - 1);
+        var xx = x - w / 2; ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        for (i = 0; i < s.length; i++) { ctx.fillText(s[i], xx, y); xx += ctx.measureText(s[i]).width + sp; }
+      }
+      function text(s, x, y, f, color) { ctx.font = f; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
+      if (bimg) {
+        var off = document.createElement('canvas'); off.width = 420; off.height = Math.round(420 * 76 / 263);
+        var o = off.getContext('2d'); o.drawImage(bimg, 0, 0, off.width, off.height); o.globalCompositeOperation = 'source-in';
+        var gb = o.createLinearGradient(0, 0, off.width, 0); gb.addColorStop(0, '#7E5C20'); gb.addColorStop(.3, '#C69B47'); gb.addColorStop(.5, '#E9CD86'); gb.addColorStop(.7, '#B98E3E'); gb.addColorStop(1, '#8A6626');
+        o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 95, 90, 190, 190 * 76 / 263);
+      }
+      text('Nikah & Valima', CX, 184, '40px "Italianno"', INK);
+      var nm = 'Nehaz & Ashna', size = 82; ctx.font = size + 'px "Monsieur La Doulaise"';
+      while (ctx.measureText(nm).width > 400 && size > 40) { size -= 2; ctx.font = size + 'px "Monsieur La Doulaise"'; }
+      var nw = ctx.measureText(nm).width, gn = ctx.createLinearGradient(CX - nw / 2, 0, CX + nw / 2, 0);
+      [[0, '#7A560F'], [.16, '#A97B22'], [.3, '#DDB04C'], [.37, '#F7DE90'], [.46, '#C99A35'], [.62, '#8F6618'], [.8, '#D4A646'], [1, '#7A560F']].forEach(function (s) { gn.addColorStop(s[0], s[1]); });
+      ctx.save(); ctx.shadowColor = 'rgba(150,105,25,.3)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3; text(nm, CX, 252, size + 'px "Monsieur La Doulaise"', gn); ctx.restore();
+      ctx.save(); ctx.lineWidth = .8; ctx.strokeStyle = 'rgba(138,98,24,.5)'; ctx.font = size + 'px "Monsieur La Doulaise"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(nm, CX, 252); ctx.restore();
+      // the two evenings
+      var cols = [[CX - 105, 'Nikah', 'Monday', '21', '8:30 pm'], [CX + 105, 'Valima', 'Wednesday', '23', 'Dinner 9:30 pm']];
+      cols.forEach(function (c) {
+        text(c[1], c[0], 330, '44px "Italianno"', INK);
+        caps(c[2], c[0], 366, 13, BRONZE, .18);
+        text(c[3], c[0], 406, '500 54px "Cormorant Garamond"', BRONZE);
+        caps('Dec 2026', c[0], 446, 13, BRONZE, .18);
+        caps(c[4], c[0], 470, 13, BRONZE, .14);
+      });
+      var gs = ctx.createLinearGradient(0, 318, 0, 482); gs.addColorStop(0, 'rgba(184,146,74,0)'); gs.addColorStop(.15, GOLD); gs.addColorStop(.85, GOLD); gs.addColorStop(1, 'rgba(184,146,74,0)');
+      ctx.fillStyle = gs; ctx.fillRect(CX - .75, 318, 1.5, 164);
+      caps('Metro Convention · Hyderabad', CX, 522, 14, BRONZE, .2);
+      var cs = 34; ctx.font = cs + 'px "Italianno"'; while (ctx.measureText('Your presence will make our day complete').width > 440 && cs > 18) { cs -= 1; ctx.font = cs + 'px "Italianno"'; }
+      text('Your presence will make our day complete', CX, 562, cs + 'px "Italianno"', INK);
+      return new Promise(function (res, rej) {
+        try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/jpeg', .86); } catch (e) { rej(e); }
+      });
+    });
   }
   function drawInvite(lite) {
     // Card A: a 5x7 card (500 x 700 design units, drawn at 3x = 1500 x 2100 px)
@@ -1202,7 +1333,7 @@ body.intro-on .music { display: none; }
     document.body.appendChild(box); box.querySelector('button').focus();
   }
   function deliverInvite(blob) {
-    var name = 'Nehaz-Ashna-Invitation.jpg', file = null;
+    var name = MAKE_PREVIEW ? 'preview.jpg' : 'Nehaz-Ashna-Invitation.jpg', file = null;
     try { file = new File([blob], name, { type: 'image/jpeg' }); } catch (e) {}
     var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
     if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) {
