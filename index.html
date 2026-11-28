@@ -249,7 +249,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: 400; }
 .names { font: 400 min(9.6cqw, 54px)/1.3 var(--names); margin-block: 4px; }
 .names { display: grid; justify-items: center; }
 .names .nm, .names .amp { display: block; width: max-content; max-width: none; white-space: nowrap;
-  padding: .12em .45em .2em; margin-block: -.12em -.2em; }   /* room for the swashes: the gold foil only paints inside the box */
+  padding: .12em .45em .2em; margin: -.12em -.45em -.2em; }   /* room for the swashes (the gold foil only paints inside the box), without widening the layout so the name stays centred */
 .names .qual { display: block; margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: var(--bronze); -webkit-text-fill-color: currentColor; }
 .parents { margin-top: 0; }   /* one line; the script below fine-tunes the size */
 .panel .script { font-size: min(8.6cqw, 40px); }
@@ -279,7 +279,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: 400; }
 .panel .bismillah-art { width: calc(46cqw * var(--fit)); margin-bottom: 0; }
 .panel .bismillah-en { font-size: calc(clamp(16px, 4.4vw, 21px) * var(--fit)); line-height: 1.32; max-width: 58cqw; }
 .panel .script { font-size: calc(min(8.6cqw, 40px) * var(--fit)); line-height: 1.12; }
-.panel .names { font-size: min(calc(min(10.6cqw, 58px) * var(--fit)), var(--nameMax, 999px)); line-height: 1.22; margin-block: 0; }
+.panel .names { width: 100%; font-size: min(calc(min(10.6cqw, 58px) * var(--fit)), var(--nameMax, 999px)); line-height: 1.22; margin-block: 0; }
 /* the couple's names: a deeper, richer gold that still shimmers */
 .names .nm, .names .amp {
   background-image: linear-gradient(100deg, #7A560F 0%, #A97B22 16%, #DDB04C 30%, #F7DE90 37%, #C99A35 46%, #8F6618 62%, #D4A646 80%, #7A560F 100%);
@@ -839,12 +839,12 @@ body.intro-on .music { display: none; }
   } catch (e) {}
 
   // Keep each name on its own line: shrink the names only if the longer one would not fit.
-  //   (the swash padding around each name may spill into the card's margins, so only half of it counts)
   function fitNames() {
     var h = $('names'); h.style.removeProperty('--nameMax');
-    var room = h.clientWidth, widest = 0;
+    var room = h.clientWidth * .94, widest = 0;   // a little spare for the swashes at both ends
     Array.prototype.forEach.call(h.querySelectorAll('.nm'), function (sp) {
-      widest = Math.max(widest, sp.offsetWidth - parseFloat(getComputedStyle(sp).paddingLeft));
+      var cs = getComputedStyle(sp);
+      widest = Math.max(widest, sp.offsetWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
     });
     if (widest > room && room > 0) { h.style.setProperty('--nameMax', (parseFloat(getComputedStyle(h).fontSize) * room / widest * .98).toFixed(1) + 'px'); }
   }
