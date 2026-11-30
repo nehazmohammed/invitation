@@ -1285,16 +1285,20 @@ body.intro-on .music { display: none; }
           line(txt('#parents'), y + 23, '600 17px "Cormorant Garamond"', BRONZE);
         }],
         [invLines.length * 23.5, function (y) { invLines.forEach(function (l, i) { line(l, y + 11.75 + i * 23.5, '23px "Italianno"', INK, 320); }); }],
-        [34, function (y) { gold(txt('#eventLine'), y + 17, 32, '"Italianno"'); }],
-        [17, function (y) { line(txt('.of-son'), y + 8.5, 'italic 500 13px "Cormorant Garamond"', SOFT); }],
-        [nms.length > 1 ? 135 : 60, 'names', function (y) {
+        // "Nikah & Valima Ceremonies", "of our son" and the names as one group, so the gaps either side of
+        // "of our son" can be set evenly (the script line above has empty space under its letters, the name's
+        // capitals reach up)
+        [nms.length > 1 ? 204 : 129, 'names', function (y) {
+          gold(txt('#eventLine'), y + 17, 32, '"Italianno"');
+          line(txt('.of-son'), y + 45, 'italic 500 13px "Cormorant Garamond"', SOFT);
+          y += 69;
           gold(nms[0] ? nms[0].textContent.trim() : '', y + 21, 33);
           if (quals[0]) { caps(quals[0].textContent.trim(), CX, y + 48, 8.5, BRONZE, .18, 330); }
           if (nms.length < 2) { return; }
           line(txt('.names .with') || 'with', y + 67, '24px "Italianno"', INK);
           gold(nms[1].textContent.trim(), y + 101, 35);
           if (quals[1]) { caps(quals[1].textContent.trim(), CX, y + 128, 8.5, BRONZE, .18, 330); }
-        }],
+        }, nms.length > 1 ? 136 : 100],
         txt('.panel > .note') ? [18, function (y) { line(txt('.panel > .note'), y + 9, 'italic 500 12.5px "Cormorant Garamond"', SOFT); }] : null,
         [27, function (y) {
           var en = txt('.ins-en'), ar = txt('.inshallah .ar'), cy = y + 13.5;
@@ -1326,13 +1330,13 @@ body.intro-on .music { display: none; }
         }],
         [23, function (y) { line(scripts.length ? scripts[scripts.length - 1].textContent.replace(/\s+/g, ' ').trim() : '', y + 11.5, '23px "Italianno"', INK); }]
       ];
-      items = items.filter(Boolean).map(function (it) { return it.length === 3 ? [it[0], it[2], it[1]] : it; });   // [height, draw, tag]
+      items = items.filter(Boolean).map(function (it) { return typeof it[1] === 'string' ? [it[0], it[2], it[1], it[3]] : it; });   // [height, draw, tag]
       var top = 50, bottom = 652, used = items.reduce(function (s, it) { return s + it[0]; }, 0);
       // grow the words a little into the extra room (up to 12%), or shrink them if a phone's fonts run large
       var idealGap = 6, fit = Math.min(1.12, (bottom - top) / (used + idealGap * (items.length - 1)));
       var gap = Math.max(idealGap * Math.min(fit, 1), ((bottom - top) / fit - used) / (items.length - 1)), yy = top;
       var ys = [], namesY = 350;
-      items.forEach(function (it) { ys.push(yy); if (it[2] === 'names') { namesY = top + (yy + 67 - top) * fit; } yy += it[0] + gap; });
+      items.forEach(function (it) { ys.push(yy); if (it[2] === 'names') { namesY = top + (yy + (it[3] || 67) - top) * fit; } yy += it[0] + gap; });
       decorate(namesY);
       ctx.save(); ctx.translate(CX, top); ctx.scale(fit, fit); ctx.translate(-CX, -top);
       items.forEach(function (it, i) { it[1](ys[i]); });
