@@ -1094,11 +1094,11 @@ body.intro-on .music { display: none; }
         o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 125, 42, 250, 250 * 71 / 304);
       }
       text('Nikah & Valima', CX, 132, '44px "Italianno"', INK);
-      var nm = document.documentElement.getAttribute('data-preview-names') || 'Mohammed Nehaz Hussain', nf = fitFont(nm, '"Monsieur La Doulaise"', 108, 700);
+      var nm = document.documentElement.getAttribute('data-preview-names') || 'Mohammed Nehaz Hussain', nf = fitFont(nm, '"Monsieur La Doulaise"', 108, 840);
       ctx.font = nf; var nw = ctx.measureText(nm).width, gn = ctx.createLinearGradient(CX - nw / 2, 0, CX + nw / 2, 0);
       [[0, '#7A560F'], [.16, '#A97B22'], [.3, '#DDB04C'], [.37, '#F7DE90'], [.46, '#C99A35'], [.62, '#8F6618'], [.8, '#D4A646'], [1, '#7A560F']].forEach(function (s) { gn.addColorStop(s[0], s[1]); });
-      ctx.save(); ctx.shadowColor = 'rgba(150,105,25,.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; text(nm, CX, 246, nf, gn); ctx.restore();
-      ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,98,24,.5)'; ctx.font = nf; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(nm, CX, 246); ctx.restore();
+      ctx.save(); ctx.shadowColor = 'rgba(150,105,25,.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; text(nm, CX, 228, nf, gn); ctx.restore();
+      ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(138,98,24,.5)'; ctx.font = nf; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(nm, CX, 228); ctx.restore();
       // the two evenings
       [[CX - 230, 'Nikah', 'Monday', '21', '8:30 pm'], [CX + 230, 'Valima', 'Wednesday', '23', 'Dinner 9:30 pm']].forEach(function (c) {
         text(c[1], c[0], 340, '64px "Italianno"', INK);
