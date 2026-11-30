@@ -469,7 +469,9 @@ body.intro-on .music { display: none; }
         <h1 class="names rise" id="names" tabindex="-1" style="--i:6">
           <span class="nm foil foil-text">Mohammed Nehaz Hussain</span>
           <span class="qual caps">M.S. Cyber Security</span>
+          <span class="with">with</span>
         </h1>
+        <p class="note rise" style="--i:7">D/o. Mrs. &amp; Mr. Mohammed Abdul Azeez Sahab</p>
         <p class="inshallah rise" style="--i:7"><span class="ins-en">Insha Allah</span><svg class="ins-star" viewBox="-10 -10 20 20" aria-hidden="true"><g fill="none" stroke="#B8924A" stroke-width="1.2" stroke-linejoin="round"><rect x="-6" y="-6" width="12" height="12"/><rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/></g><circle r="1.8" fill="#B8924A"/></svg><span class="ar" lang="ar">إِنْ شَاءَ ٱللَّٰهُ</span></p>
         <div class="rule rise" style="--i:8" aria-hidden="true"><svg viewBox="0 0 120 12"><path d="M0 6h46M74 6h46" fill="none" stroke="#B8924A" stroke-width="1"/><path d="M60 1.5l4.5 4.5-4.5 4.5-4.5-4.5z" fill="none" stroke="#B8924A" stroke-width="1"/></svg></div>
         <div class="duo rise" style="--i:9">
@@ -1264,6 +1266,7 @@ body.intro-on .music { display: none; }
       }
 
       var nms = document.querySelectorAll('.names .nm'), quals = document.querySelectorAll('.names .qual');
+      var withOnly = nms.length < 2 && !!document.querySelector('.names .with');   // friends' card: "with" then her father's D/o line, no name
       var scripts = document.querySelectorAll('.panel > .script');
       var enLines = wrap(txt('.panel .bismillah-en'), 'italic 500 13px "Cormorant Garamond"', 228);
       var invLines = wrap(txt('.panel > .invite-line'), '23px "Italianno"', 310);
@@ -1288,14 +1291,15 @@ body.intro-on .music { display: none; }
         // "Nikah & Valima Ceremonies", "of our son" and the names as one group, so the gaps either side of
         // "of our son" can be set evenly (the script line above has empty space under its letters, the name's
         // capitals reach up)
-        [nms.length > 1 ? 204 : 129, 'names', function (y) {
+        [nms.length > 1 ? 204 : (withOnly ? 152 : 129), 'names', function (y) {
           gold(txt('#eventLine'), y + 17, 32, '"Italianno"');
           line(txt('.of-son'), y + 45, 'italic 500 13px "Cormorant Garamond"', SOFT);
           y += 69;
           gold(nms[0] ? nms[0].textContent.trim() : '', y + 21, 33);
           if (quals[0]) { caps(quals[0].textContent.trim(), CX, y + 48, 8.5, BRONZE, .18, 330); }
-          if (nms.length < 2) { return; }
+          if (nms.length < 2 && !withOnly) { return; }
           line(txt('.names .with') || 'with', y + 67, '24px "Italianno"', INK);
+          if (nms.length < 2) { return; }
           gold(nms[1].textContent.trim(), y + 101, 35);
           if (quals[1]) { caps(quals[1].textContent.trim(), CX, y + 128, 8.5, BRONZE, .18, 330); }
         }, nms.length > 1 ? 136 : 100],
