@@ -1010,10 +1010,10 @@ body.intro-on .music { display: none; }
     var fontWait = document.fonts && document.fonts.load ? Promise.all(fonts.map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
     // a wide arch for a wide picture: stretched sideways (its outline only), so the words can be big
     var KX = 1070 / 370, KY = 1.25, AX = CX - 195 * KX, AY = 12 - 36 * KY;
-    var bism = cssURL(getComputedStyle(document.documentElement).getPropertyValue('--bism-new'));
+    var bism = cssURL(getComputedStyle(document.documentElement).getPropertyValue('--bism-env'));
     var cornerEl = document.querySelector('#introTL svg');
     return Promise.all([fontWait,
-      bism ? loadImg(sizedSVG(bism, 560, Math.round(560 * 108 / 300))) : null,
+      bism ? loadImg(sizedSVG(bism, 560, Math.round(560 * 71 / 304))) : null,
       cornerEl ? loadImg(svgURL(cornerEl, 640, 640)) : null
     ]).then(function (r) {
       var bimg = r[1], corner = r[2];
@@ -1091,10 +1091,10 @@ body.intro-on .music { display: none; }
       function fitFont(s, fam, size, max) { ctx.font = size + 'px ' + fam; while (ctx.measureText(s).width > max && size > 12) { size -= 1; ctx.font = size + 'px ' + fam; } return size + 'px ' + fam; }
       function text(s, x, y, f, color) { ctx.font = f; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
       if (bimg) {
-        var off = document.createElement('canvas'); off.width = 560; off.height = Math.round(560 * 108 / 300);
+        var off = document.createElement('canvas'); off.width = 560; off.height = Math.round(560 * 71 / 304);
         var o = off.getContext('2d'); o.drawImage(bimg, 0, 0, off.width, off.height); o.globalCompositeOperation = 'source-in';
         var gb = o.createLinearGradient(0, 0, off.width, 0); gb.addColorStop(0, '#7E5C20'); gb.addColorStop(.3, '#C69B47'); gb.addColorStop(.5, '#E9CD86'); gb.addColorStop(.7, '#B98E3E'); gb.addColorStop(1, '#8A6626');
-        o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 85, 34, 170, 170 * 108 / 300);
+        o.fillStyle = gb; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 125, 42, 250, 250 * 71 / 304);
       }
       text('Nikah & Valima', CX, 132, '44px "Italianno"', INK);
       var nm = document.documentElement.getAttribute('data-preview-names') || 'Nehaz & Ashna', nf = fitFont(nm, '"Monsieur La Doulaise"', 108, 700);
