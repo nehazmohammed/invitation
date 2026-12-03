@@ -1272,12 +1272,12 @@ body.intro-on .music { display: none; }
 
       // each item: its height and how to draw it from its top edge; spread evenly between y 76 and 646 like the design
       var items = [
-        [40, function (y) {
+        [44, function (y) {
           if (!bimg) { font('24px "Amiri"'); ctx.fillStyle = GOLD; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.fillText(txt('.intro-bism-ar') || 'بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', CX, y + 20); ctx.direction = 'ltr'; return; }
           var off = document.createElement('canvas'); off.width = 150 * S; off.height = Math.round(150 * S * 108 / 300);
           var o = off.getContext('2d'); o.drawImage(bimg, 0, 0, off.width, off.height); o.globalCompositeOperation = 'source-in';
           var g = o.createLinearGradient(0, 0, off.width, 0); g.addColorStop(0, '#7E5C20'); g.addColorStop(.3, '#C69B47'); g.addColorStop(.5, '#E9CD86'); g.addColorStop(.7, '#B98E3E'); g.addColorStop(1, '#8A6626');
-          o.fillStyle = g; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 50, y + 3, 100, 100 * 108 / 300);
+          o.fillStyle = g; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 46, y + 10, 92, 92 * 108 / 300);
         }],
         [enLines.length * 17, function (y) { enLines.forEach(function (l, i) { line(l, y + 8.5 + i * 17, 'italic 500 13px "Cormorant Garamond"', SOFT, 320); }); }],
         [33, function (y) {
@@ -1288,19 +1288,23 @@ body.intro-on .music { display: none; }
         // "Nikah & Valima Ceremonies", "of our son" and the names as one group, so the gaps either side of
         // "of our son" can be set evenly (the script line above has empty space under its letters, the name's
         // capitals reach up)
-        [nms.length > 1 ? 204 : (withOnly ? 152 : 129), 'names', function (y) {
+        [nms.length > 1 ? 204 : (withOnly ? 174 : 129), 'names', function (y) {
           gold(txt('#eventLine'), y + 17, 32, '"Italianno"');
           line(txt('.of-son'), y + 45, 'italic 500 13px "Cormorant Garamond"', SOFT);
           y += 69;
           gold(nms[0] ? nms[0].textContent.trim() : '', y + 21, 33);
           if (quals[0]) { caps(quals[0].textContent.trim(), CX, y + 48, 8.5, BRONZE, .18, 330); }
           if (nms.length < 2 && !withOnly) { return; }
+          if (withOnly) {   // friends' card: "with" then the D/o line, evenly spaced, in this group
+            line(txt('.names .with') || 'with', y + 72, '24px "Italianno"', INK);
+            line(txt('.panel > .note'), y + 95, 'italic 500 12.5px "Cormorant Garamond"', SOFT);
+            return;
+          }
           line(txt('.names .with') || 'with', y + 67, '24px "Italianno"', INK);
-          if (nms.length < 2) { return; }
           gold(nms[1].textContent.trim(), y + 101, 35);
           if (quals[1]) { caps(quals[1].textContent.trim(), CX, y + 128, 8.5, BRONZE, .18, 330); }
         }, nms.length > 1 ? 136 : 100],
-        txt('.panel > .note') ? [18, function (y) { line(txt('.panel > .note'), y + 9, 'italic 500 12.5px "Cormorant Garamond"', SOFT); }] : null,
+        txt('.panel > .note') && !withOnly ? [18, function (y) { line(txt('.panel > .note'), y + 9, 'italic 500 12.5px "Cormorant Garamond"', SOFT); }] : null,
         [27, function (y) {
           var en = txt('.ins-en'), ar = txt('.inshallah .ar'), cy = y + 13.5;
           font('italic 500 13px "Cormorant Garamond"'); var ew = ctx.measureText(en).width;
