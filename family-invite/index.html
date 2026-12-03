@@ -1266,7 +1266,7 @@ body.intro-on .music { display: none; }
       var nms = document.querySelectorAll('.names .nm'), quals = document.querySelectorAll('.names .qual');
       var withOnly = nms.length < 2 && !!document.querySelector('.names .with');   // friends' card: "with" then her father's D/o line, no name
       var scripts = document.querySelectorAll('.panel > .script');
-      var enLines = wrap(txt('.panel .bismillah-en'), 'italic 500 13px "Cormorant Garamond"', 228);
+      var enLines = [txt('.panel .bismillah-en')];   // one line on the card, shrinking a little if it has to
       var invLines = wrap(txt('.panel > .invite-line'), '23px "Italianno"', 310);
       var vl = document.querySelector('.panel .venue-line'), venue = vl ? vl.textContent.replace(/\s+/g, ' ').replace(/,(\S)/g, ', $1').trim() : '';
       var cols = document.querySelectorAll('.duo-ev');
@@ -1280,7 +1280,7 @@ body.intro-on .music { display: none; }
           var g = o.createLinearGradient(0, 0, off.width, 0); g.addColorStop(0, '#7E5C20'); g.addColorStop(.3, '#C69B47'); g.addColorStop(.5, '#E9CD86'); g.addColorStop(.7, '#B98E3E'); g.addColorStop(1, '#8A6626');
           o.fillStyle = g; o.fillRect(0, 0, off.width, off.height); ctx.drawImage(off, CX - 50, y + 3, 100, 100 * 108 / 300);
         }],
-        [enLines.length * 17, function (y) { enLines.forEach(function (l, i) { line(l, y + 8.5 + i * 17, 'italic 500 13px "Cormorant Garamond"', SOFT); }); }],
+        [enLines.length * 17, function (y) { enLines.forEach(function (l, i) { line(l, y + 8.5 + i * 17, 'italic 500 13px "Cormorant Garamond"', SOFT, 320); }); }],
         [33, function (y) {
           caps(txt('.parents-pre'), CX, y + 6, 9, BRONZE, .2, 330);
           line(txt('#parents'), y + 23, '600 17px "Cormorant Garamond"', BRONZE);
